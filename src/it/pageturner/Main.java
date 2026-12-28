@@ -57,7 +57,7 @@ public class Main extends Activity implements BookView.Heard {
     private static class Book { String name; Uri uri; File file; long size; Bitmap face; boolean asked; String key() { return name + "|" + size; } }
 
     private FrameLayout root; private View shelf; private GridView grid; private TextView note; private final List<Book> books = new ArrayList<>(); private final BaseAdapter shown = new Shown(); private ExecutorService faces = Executors.newSingleThreadExecutor(), seek = Executors.newSingleThreadExecutor();
-    private BookView book; private Pages pages; private String key; private ScrollView menu; private View veil, wheel, rPage, rZoom, rCover, bShelf; private TextView where; private SeekBar line; private Button[] cView, cCover, cPaper, cSound, cZoom; private SharedPreferences kept; private AudioTrack rustle; private boolean sound; private float u;
+    private BookView book; private Pages pages; private String key; private ScrollView menu; private View veil, wheel, rPage, rZoom, rCover, rTurn, bShelf; private TextView where; private SeekBar line; private Button[] cView, cTurn, cCover, cPaper, cSound, cZoom; private SharedPreferences kept; private AudioTrack rustle; private boolean sound; private float u;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); u = getResources().getDisplayMetrics().density; kept = getSharedPreferences("kept", 0); sound = kept.getBoolean("sound", true); if (kept.getInt("version", 1) < 2) { forgetViews(); kept.edit().putInt("version", 2).apply(); } root = new FrameLayout(this); root.setBackgroundColor(0xFF2A1C13); setContentView(root); root.setSystemUiVisibility(HIDE);
@@ -132,7 +132,7 @@ public class Main extends Activity implements BookView.Heard {
     private interface Taken { void take(int i); }
 
     private void makeBook() {
-        book = new BookView(this); book.heard = this; book.setVisibility(View.GONE); book.setPaper(kept.getInt("paper", 1)); root.addView(book, new FrameLayout.LayoutParams(-1, -1));
+        book = new BookView(this); book.heard = this; book.setVisibility(View.GONE); book.setPaper(kept.getInt("paper", 1)); book.setSlip(kept.getBoolean("slip", false)); root.addView(book, new FrameLayout.LayoutParams(-1, -1));
         ImageView w = new ImageView(this); w.setImageResource(R.drawable.gear); w.setPadding(dp(11), dp(11), dp(11), dp(11)); w.setBackground(box(0xCC2A1C13, 0x80FFD27A, 1)); w.setContentDescription(getString(R.string.settings)); w.setOnClickListener(v -> ask(true)); w.setFocusable(false); w.setVisibility(View.GONE); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(46), dp(46), Gravity.TOP | Gravity.RIGHT); p.setMargins(0, dp(10), dp(10), 0); root.addView(w, p); wheel = w;
         veil = new View(this); veil.setOnClickListener(v -> ask(false)); veil.setFocusable(false); veil.setVisibility(View.GONE); root.addView(veil, new FrameLayout.LayoutParams(-1, -1)); makeSettings();
     }
@@ -142,6 +142,7 @@ public class Main extends Activity implements BookView.Heard {
         LinearLayout all = new LinearLayout(this); all.setOrientation(LinearLayout.VERTICAL); all.setPadding(dp(16), dp(10), dp(16), dp(14)); LinearLayout head = new LinearLayout(this); head.setGravity(Gravity.CENTER_VERTICAL); TextView t = words(getString(R.string.settings), 21, 0xFFFFE2AE); head.addView(t, new LinearLayout.LayoutParams(0, -2, 1f)); head.addView(bShelf = button("◀  " + getString(R.string.shelf), v -> close())); head.addView(button(getString(R.string.close), v -> ask(false))); all.addView(head);
         LinearLayout pg = new LinearLayout(this); pg.setGravity(Gravity.CENTER_VERTICAL); where = words("", 17, 0xFFFFF6E6); where.setMinWidth(dp(96)); pg.addView(where); line = new SeekBar(this); line.setPadding(dp(16), dp(12), dp(16), dp(12)); pg.addView(line, new LinearLayout.LayoutParams(0, -2, 1f)); line.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() { public void onProgressChanged(SeekBar s, int p, boolean me) { if (me) { book.goTo(p); where.setText(book.where()); } } public void onStartTrackingTouch(SeekBar s) { } public void onStopTrackingTouch(SeekBar s) { } }); rPage = row(all, R.string.page, pg);
         cView = chips(all, R.string.view, texts(VIEW), i -> { if (pages != null) book.setView(VIEWS[i]); else { forgetViews(); kept.edit().putInt("view0", VIEWS[i]).apply(); } });
+        cTurn = chips(all, R.string.turning, texts(new int[] { R.string.t0, R.string.t1 }), i -> { book.setSlip(i == 1); kept.edit().putBoolean("slip", i == 1).apply(); }); rTurn = (View) cTurn[0].getParent().getParent();
         cPaper = chips(all, R.string.paper, texts(PAPER), i -> { book.setPaper(i); kept.edit().putInt("paper", i).apply(); });
         cCover = chips(all, R.string.cover, texts(YES), i -> { if (pages != null) book.setApart(i == 0); else { forgetViews(); kept.edit().putBoolean("cover0", i == 0).apply(); } }); rCover = (View) cCover[0].getParent().getParent();
         cZoom = chips(all, R.string.zoom, new String[] { "100%", "150%", "200%" }, i -> book.zoomTo(SIZES[i], book.getWidth() / 2f, book.getHeight() / 2f)); rZoom = (View) cZoom[0].getParent().getParent();
@@ -163,7 +164,7 @@ public class Main extends Activity implements BookView.Heard {
     private void forgetViews() { SharedPreferences.Editor e = kept.edit(); for (String k : kept.getAll().keySet()) if (k.startsWith("view|")) e.remove(k); e.apply(); }
 
     private void tell() {
-        boolean on = pages != null; int v = on ? book.view() : kept.getInt("view0", BookView.AUTO), k = 0; for (int i = 0; i < VIEWS.length; i++) if (VIEWS[i] == v) k = i; light(cView, k); light(cPaper, book.paper()); light(cSound, sound ? 0 : 1); light(cCover, (on ? book.apart() : kept.getBoolean("cover0", true)) ? 0 : 1); float z = book.zoom(); light(cZoom, z < 1.25f ? 0 : z < 1.75f ? 1 : 2);
+        boolean on = pages != null; int v = on ? book.view() : kept.getInt("view0", BookView.AUTO), k = 0; for (int i = 0; i < VIEWS.length; i++) if (VIEWS[i] == v) k = i; light(cView, k); light(cPaper, book.paper()); light(cTurn, book.slip() ? 1 : 0); rTurn.setVisibility(on ? book.mode() == BookView.READ ? View.VISIBLE : View.GONE : v == BookView.AUTO || v == BookView.READ ? View.VISIBLE : View.GONE); light(cSound, sound ? 0 : 1); light(cCover, (on ? book.apart() : kept.getBoolean("cover0", true)) ? 0 : 1); float z = book.zoom(); light(cZoom, z < 1.25f ? 0 : z < 1.75f ? 1 : 2);
         rPage.setVisibility(on ? View.VISIBLE : View.GONE); rZoom.setVisibility(on ? View.VISIBLE : View.GONE); bShelf.setVisibility(on ? View.VISIBLE : View.GONE); rCover.setVisibility(!on || book.pairs() ? View.VISIBLE : View.GONE); if (on) { where.setText(book.where()); line.setMax(pages.count - 1); line.setKeyProgressIncrement(Math.max(1, pages.count / 40)); line.setProgress(book.page()); }
     }
     private void open(Book q) {

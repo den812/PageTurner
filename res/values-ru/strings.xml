@@ -11,4 +11,5 @@
     <string name="settings">Настройки</string><string name="close">Закрыть</string><string name="page">Страница</string><string name="v4">две страницы рядом</string>
     <string name="hint">Настройки: шестерёнка или кнопка OK</string>
     <string name="by">Разработчик: Denis Miroshnikov\n© 2026 Denis Miroshnikov · лицензия MIT\ngithub.com/den812/PageTurner</string>
+    <string name="turning">Листание</string><string name="t0">переворот страницы</string><string name="t1">сдвиг</string>
 </resources>

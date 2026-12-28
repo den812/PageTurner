@@ -11,4 +11,5 @@
     <string name="settings">Settings</string><string name="close">Close</string><string name="page">Page</string><string name="v4">two pages side by side</string>
     <string name="hint">Settings: the wheel or the OK key</string>
     <string name="by">Developer: Denis Miroshnikov\n© 2026 Denis Miroshnikov · MIT License\ngithub.com/den812/PageTurner</string>
+    <string name="turning">Turning</string><string name="t0">the page turns over</string><string name="t1">the pages slide</string>
 </resources>

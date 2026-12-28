@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Denis Miroshnikov, MIT License -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.pageturner" android:versionCode="2" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.pageturner" android:versionCode="3" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <!-- Only to find PDF files on the device and on a USB stick; newer Android asks with its own file window instead. No internet. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />

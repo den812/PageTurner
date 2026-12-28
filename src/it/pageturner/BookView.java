@@ -1,4 +1,4 @@
-// The open book. For reading: two flat pages side by side. As a book: paper on a table, a fold in the middle, a page that is turned by its corner. Copyright (c) 2026 Denis Miroshnikov, MIT License
+// The open book. For reading: two flat pages side by side, no fold and no shadow while they lie still; they turn or slide. As a book: paper on a table, a fold in the middle, a page that is turned by its corner. Copyright (c) 2026 Denis Miroshnikov, MIT License
 package it.pageturner;
 
 import android.content.Context;
@@ -28,7 +28,7 @@ class BookView extends View implements Pages.Ready {
     interface Heard { void turned(); void middle(); void moved(); }
     static final int AUTO = 0, ONE = 1, TWO = 2, FOLD = 3, READ = 4; static final int[] TINT = { 0xFFFFFFFF, 0xFFFCF4E2, 0xFFF0DEBA, 0xFF9C8E78 };
 
-    private Pages pages; private int view = AUTO, paper = 1; private boolean apart = true; private int at; Heard heard;
+    private Pages pages; private int view = AUTO, paper = 1; private boolean apart = true, slip; private int at; Heard heard;
     // the place of the book
     private float spine, top, cw, ch, gap; private boolean twice; private final RectF left = new RectF(), right = new RectF();
     // the page that is being turned lies between spread "turn" and turn + 1; its corner is at px, py
@@ -45,6 +45,8 @@ class BookView extends View implements Pages.Ready {
     // ---- which pages lie open
     void show(Pages p, int page) { pages = p; turn = -1; zoom = 1f; panX = panY = 0f; place(); at = Math.max(0, Math.min(spreads() - 1, spreadOf(page))); ask(); invalidate(); }
     int mode() { return view != AUTO ? view : getWidth() > getHeight() ? READ : ONE; }
+    /** The pages slide away instead of turning. */
+    boolean slips() { return slip && mode() == READ; } boolean slip() { return slip; } void setSlip(boolean v) { slip = v; again(pages == null ? 0 : page()); }
     /** Two different pages lie open. */
     boolean pairs() { int k = mode(); return k == TWO || k == READ; }
     int spreads() { int n = pages.count; return !pairs() ? n : apart ? n / 2 + 1 : (n + 1) / 2; }
@@ -66,7 +68,7 @@ class BookView extends View implements Pages.Ready {
     }
 
     private void place() {
-        int w = getWidth(), h = getHeight(); if (pages == null || w == 0 || h == 0) return; int k = mode(); twice = k != ONE; float s = pages.shape[pages.count > 1 ? 1 : 0]; if (k == FOLD) s /= 2f; boolean flat = k == READ; gap = flat ? Math.max(4f, w * .008f) : 0f; float room = flat ? w * .994f - gap : w * .965f, tall = h * (flat ? .99f : .955f); ch = Math.min(tall, room / (twice ? 2f * s : s)); cw = ch * s; top = (h - ch) / 2f; spine = twice ? w / 2f : (w - cw) / 2f; left.set(spine - gap / 2f - cw, top, spine - gap / 2f, top + ch); right.set(spine + gap / 2f, top, spine + gap / 2f + cw, top + ch);
+        int w = getWidth(), h = getHeight(); if (pages == null || w == 0 || h == 0) return; int k = mode(); twice = k != ONE; float s = pages.shape[pages.count > 1 ? 1 : 0]; if (k == FOLD) s /= 2f; boolean flat = k == READ; gap = slips() ? Math.max(4f, w * .008f) : 0f; float room = flat ? w * .994f - gap : w * .965f, tall = h * (flat ? .99f : .955f); ch = Math.min(tall, room / (twice ? 2f * s : s)); cw = ch * s; top = (h - ch) / 2f; spine = twice ? w / 2f : (w - cw) / 2f; left.set(spine - gap / 2f - cw, top, spine - gap / 2f, top + ch); right.set(spine + gap / 2f, top, spine + gap / 2f + cw, top + ch);
         table.setShader(new RadialGradient(w / 2f, h * .45f, Math.max(w, h) * .75f, paper == 3 ? 0xFF2B2420 : 0xFF6B4F38, paper == 3 ? 0xFF0C0A09 : 0xFF2A1C13, Shader.TileMode.CLAMP));
     }
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) { if (pages != null) { int p = ow == 0 ? asked : page(); show(pages, p); } }
@@ -82,7 +84,7 @@ class BookView extends View implements Pages.Ready {
     /** One page on or back, from a key or a touch at the edge. */
     void step(int by) {
         if (pages == null || cw == 0) return; boolean quick = turning(); if (quick) settle(); int s = by > 0 ? at : at - 1; if (s < 0 || s + 1 >= spreads()) { invalidate(); return; }
-        if (zoom > 1f) zoomTo(1f, 0, 0); turn = s; cy = top + ch; finger = false; run(by > 0 ? spine + cw - 1f : spine - cw, cy, by > 0, mode() == READ ? (quick ? 160 : 300) : quick ? 330 : 780); if (heard != null) heard.turned();
+        if (zoom > 1f) zoomTo(1f, 0, 0); turn = s; cy = top + ch; finger = false; run(by > 0 ? spine + cw - 1f : spine - cw, cy, by > 0, slips() ? (quick ? 160 : 300) : quick ? 330 : 780); if (heard != null) heard.turned();
     }
     private void run(float x, float y, boolean on, int ms) { px = fromX = x; py = fromY = y; onward = on; toX = on ? spine - cw : spine + cw; lift = Math.abs(toX - fromX) / (2f * cw) * ch * .16f * (cy > top + ch / 2f ? -1f : 1f); lasts = Math.max(160, (int) (ms * Math.sqrt(Math.abs(toX - fromX) / (2f * cw)))); began = SystemClock.uptimeMillis(); finger = false; postInvalidateOnAnimation(); }
     private void settle() { if (turn < 0) return; at = onward ? turn + 1 : turn; turn = -1; ask(); }
@@ -97,16 +99,18 @@ class BookView extends View implements Pages.Ready {
 
     // ---- drawing
     @Override protected void onDraw(Canvas g) {
-        if (mode() == READ) { g.drawColor(paper == 3 ? 0xFF0B0A09 : 0xFF23201D); if (pages == null || cw == 0) return; tick(); g.save(); g.translate(panX, panY); g.scale(zoom, zoom); flat(g); g.restore(); return; }
-        g.drawPaint(table); if (pages == null || cw == 0) return; tick(); g.save(); g.translate(panX, panY); g.scale(zoom, zoom);
+        if (mode() == READ) { g.drawColor(paper == 3 ? 0xFF0B0A09 : 0xFF23201D); if (pages == null || cw == 0) return; tick(); g.save(); g.translate(panX, panY); g.scale(zoom, zoom); if (slips()) flat(g); else book(g); g.restore(); return; }
+        g.drawPaint(table); if (pages == null || cw == 0) return; tick(); g.save(); g.translate(panX, panY); g.scale(zoom, zoom); book(g); g.restore();
+    }
+    private void book(Canvas g) {
         float slide = slide(at); if (turn >= 0) { float done = Math.max(0f, Math.min(1f, (spine + cw - px) / (2f * cw))); slide = slide(turn) + (slide(turn + 1) - slide(turn)) * done; } g.translate(slide, 0f);
-        int s = turn >= 0 ? turn : at, l = leftOf(s), r = rightOf(turn >= 0 ? s + 1 : s); under(g, s, l, r);
-        if (l >= 0) side(g, l, left, true); if (r >= 0) side(g, r, right, false); if (turn >= 0) flap(g, s); g.restore();
+        int s = turn >= 0 ? turn : at, l = leftOf(s), r = rightOf(turn >= 0 ? s + 1 : s); if (mode() != READ) under(g, s, l, r);
+        if (l >= 0) side(g, l, left, true); if (r >= 0) side(g, r, right, false); if (turn >= 0) flap(g, s);
     }
     /** A closed book lies in the middle of the table. */
     private float slide(int s) { float d = (cw + gap) / 2f; return !twice ? 0f : leftOf(s) < 0 ? -d : rightOf(s) < 0 ? d : 0f; }
 
-    // ---- for reading: whole pages next to each other, no fold, no shadow; the next two push the old ones away
+    // ---- for reading: whole pages next to each other, no fold, no shadow; when they slide, the next two push the old ones away
     private void flat(Canvas g) {
         if (turn < 0) { pair(g, at, 0f); return; } float w = getWidth(), done = Math.max(0f, Math.min(1f, (spine + cw - px) / (2f * cw))); pair(g, turn, -w * done); pair(g, turn + 1, w * (1f - done));
     }
@@ -124,6 +128,7 @@ class BookView extends View implements Pages.Ready {
     private void edges(Canvas g, float x, float w, float u) { int n = (int) (Math.abs(w) / (u * .55f)); for (int i = n; i > 0; i--) { float d = Math.signum(w) * i * u * .55f; plain.setColor(i % 2 == 0 ? 0xFFD9CDB6 : 0xFFF3EBDB); if (paper == 3) plain.setColor(i % 2 == 0 ? 0xFF5E564A : 0xFF7C7263); g.drawRect(Math.min(x, x + d), top + i * u * .28f, Math.max(x, x + d), top + ch - i * u * .10f, plain); } }
 
     private void side(Canvas g, int page, RectF r, boolean isLeft) {
+        if (mode() == READ) { sheet(g, page, r); float x = isLeft ? r.right : r.left, t = Math.max(1f, getWidth() / 1400f); plain.setColor(0x50201810); g.drawRect(x - (isLeft ? t : 0f), r.top, x + (isLeft ? 0f : t), r.bottom, plain); return; }      // only a thin line says where one page ends
         plain.setColor(Color.WHITE); g.drawRect(r, plain); Bitmap p = pages.get(page); if (p != null && !p.isRecycled()) {
             if (mode() == FOLD) { int half = p.getWidth() / 2; src.set(isLeft ? 0 : half, 0, isLeft ? half : p.getWidth(), p.getHeight()); fit(p.getWidth() / 2f / p.getHeight(), r, isLeft ? 1f : 0f); } else { src.set(0, 0, p.getWidth(), p.getHeight()); fit(p.getWidth() / (float) p.getHeight(), r, .5f); }
             g.drawBitmap(p, src, dst, ink);
@@ -162,7 +167,7 @@ class BookView extends View implements Pages.Ready {
                 if (pinched) { if (e.getPointerCount() == 1) { lastX = x; lastY = y; } break; } if (!moved && Math.hypot(x - downX, y - downY) > slop) { moved = true; if (zoom <= 1.02f && Math.abs(x - downX) > Math.abs(y - downY) * .8f) grab(x < downX); }
                 if (finger) { drag(x, y); invalidate(); } else if (moved && zoom > 1.02f) { panX += x - lastX; panY += y - lastY; bound(); invalidate(); } lastX = x; lastY = y; break;
             case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL:
-                if (finger) { speed.computeCurrentVelocity(1000); float v = speed.getXVelocity(); boolean on = Math.abs(v) > getWidth() * .35f ? v < 0 : mode() == READ ? (fromRight ? spine + cw - px > cw * .4f : px - spine + cw < cw * .4f) : px < spine; run(px, py, on, mode() == READ ? 320 : 620); if (heard != null && on == fromRight) heard.turned(); }
+                if (finger) { speed.computeCurrentVelocity(1000); float v = speed.getXVelocity(); boolean on = Math.abs(v) > getWidth() * .35f ? v < 0 : slips() ? (fromRight ? spine + cw - px > cw * .4f : px - spine + cw < cw * .4f) : px < spine; run(px, py, on, slips() ? 320 : 620); if (heard != null && on == fromRight) heard.turned(); }
                 else if (!moved && !pinched && e.getActionMasked() == MotionEvent.ACTION_UP) { performClick(); float w = getWidth(); if (zoom > 1.02f || x > w * .33f && x < w * .67f) { if (heard != null) heard.middle(); } else step(x > w / 2f ? 1 : -1); }
                 speed.recycle(); speed = null; if (pinched) ask(); break;
         }
@@ -171,7 +176,7 @@ class BookView extends View implements Pages.Ready {
     @Override public boolean performClick() { return super.performClick(); }
     private boolean fromRight; private float gain;
     private void grab(boolean on) {
-        int s = on ? at : at - 1; if (s < 0 || s + 1 >= spreads()) return; turn = s; fromRight = on; cy = downY < top + ch * .38f ? top : top + ch; finger = true; float room = on ? downX - (spine - cw) : spine + cw - downX; gain = mode() == READ ? 2f * cw / getWidth() : Math.max(1f, Math.min(4f, 2f * cw / Math.max(cw * .5f, room)));
+        int s = on ? at : at - 1; if (s < 0 || s + 1 >= spreads()) return; turn = s; fromRight = on; cy = downY < top + ch * .38f ? top : top + ch; finger = true; float room = on ? downX - (spine - cw) : spine + cw - downX; gain = slips() ? 2f * cw / getWidth() : Math.max(1f, Math.min(4f, 2f * cw / Math.max(cw * .5f, room)));
     }
     private void drag(float x, float y) { px = Math.max(spine - cw, Math.min(spine + cw - 1f, (fromRight ? spine + cw : spine - cw) + (x - downX) * gain)); py = cy + (y - downY) * .7f; if (cy > top + ch / 2f) py = Math.min(py, cy); else py = Math.max(py, cy); }
 

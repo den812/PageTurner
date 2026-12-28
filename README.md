@@ -13,14 +13,14 @@ A small PDF reader for Android phones, tablets, TV boxes and projectors. It show
 
 ## Download
 
-Take `PageTurner-1.1.apk` from the [latest release](https://github.com/den812/PageTurner/releases/latest), open it on the device and allow the installation.
+Take `PageTurner-1.2.apk` from the [latest release](https://github.com/den812/PageTurner/releases/latest), open it on the device and allow the installation.
 
 ## Views
 
 | View | What you see |
 | --- | --- |
 | auto | two pages side by side on a wide screen, one page on a tall one |
-| two pages side by side | two whole, flat pages with no fold or shadow: the best view for reading |
+| two pages side by side | two whole, flat pages with no fold or shadow: the best view for reading. The page turns over, or slides if you prefer |
 | one page | a single page |
 | book with a fold | an open book on a table; you turn the page by its corner |
 | one page over the whole book | one wide page spread over both halves of the book |
