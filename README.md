@@ -11,6 +11,10 @@ A small PDF reader for Android phones, tablets, TV boxes and projectors. It show
 - **Works without a touchscreen.** You can use a TV remote, a gamepad or a keyboard.
 - **Android 8.0 or newer.** English, Russian and Italian.
 
+## Download
+
+Take `PageTurner-1.1.apk` from the [latest release](https://github.com/den812/PageTurner/releases/latest), open it on the device and allow the installation.
+
 ## Views
 
 | View | What you see |
