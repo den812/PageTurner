@@ -66,6 +66,10 @@ The script is used on Windows with Git Bash. It should also run on Linux and mac
 | `src/it/pageturner/Pages.java` | renders PDF pages in the background with Android's own `PdfRenderer` |
 | `src/it/pageturner/Flow.java` | wraps rows of buttons |
 
+## Plans
+
+- A version for Windows (x64) with the same views, page turning and settings. There is no date for it yet.
+
 ## Developer and licence
 
 Developer: **Denis Miroshnikov** ([den812](https://github.com/den812))
