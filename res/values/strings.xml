@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Denis Miroshnikov, MIT License -->
+<resources>
+    <string name="app">Page Turner</string>
+    <string name="open">Open a file…</string><string name="again">Look again</string><string name="shelf">Shelf</string>
+    <string name="none">No PDF books found.\nCopy a PDF to the device or plug in a USB stick, then press “Look again”.</string>
+    <string name="looking">Looking for books…</string><string name="bad">This file cannot be opened. It may be damaged or locked with a password.</string><string name="nowin">This device has no file window. Copy the PDF to its memory or to a USB stick.</string>
+    <string name="view">View</string><string name="v0">auto</string><string name="v1">one page</string><string name="v2">book with a fold</string><string name="v3">one page over the whole book</string>
+    <string name="cover">Cover apart</string><string name="paper">Paper</string><string name="p0">white</string><string name="p1">cream</string><string name="p2">old</string><string name="p3">evening</string>
+    <string name="sound">Rustle</string><string name="yes">yes</string><string name="no">no</string><string name="zoom">Size</string>
+    <string name="settings">Settings</string><string name="close">Close</string><string name="page">Page</string><string name="v4">two pages side by side</string>
+    <string name="hint">Settings: the wheel or the OK key</string>
+    <string name="by">Developer: Denis Miroshnikov\n© 2026 Denis Miroshnikov · MIT License\ngithub.com/den812/PageTurner</string>
+</resources>

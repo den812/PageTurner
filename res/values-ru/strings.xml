@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Denis Miroshnikov, MIT License -->
+<resources>
+    <string name="app">Листалка</string>
+    <string name="open">Открыть файл…</string><string name="again">Искать снова</string><string name="shelf">Полка</string>
+    <string name="none">Книг PDF пока нет.\nСкопируйте PDF в память устройства или вставьте флешку и нажмите «Искать снова».</string>
+    <string name="looking">Ищу книги…</string><string name="bad">Файл не открывается. Возможно, он повреждён или закрыт паролем.</string><string name="nowin">На этом устройстве нет окна выбора файлов. Скопируйте PDF в память или на флешку.</string>
+    <string name="view">Вид</string><string name="v0">авто</string><string name="v1">одна страница</string><string name="v2">книга со сгибом</string><string name="v3">страница на весь разворот</string>
+    <string name="cover">Обложка отдельно</string><string name="paper">Бумага</string><string name="p0">белая</string><string name="p1">кремовая</string><string name="p2">старая</string><string name="p3">вечерняя</string>
+    <string name="sound">Шелест</string><string name="yes">да</string><string name="no">нет</string><string name="zoom">Размер</string>
+    <string name="settings">Настройки</string><string name="close">Закрыть</string><string name="page">Страница</string><string name="v4">две страницы рядом</string>
+    <string name="hint">Настройки: шестерёнка или кнопка OK</string>
+    <string name="by">Разработчик: Denis Miroshnikov\n© 2026 Denis Miroshnikov · лицензия MIT\ngithub.com/den812/PageTurner</string>
+</resources>

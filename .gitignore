@@ -1,0 +1,9 @@
+out/
+*.apk
+*.idsig
+*.keystore
+*.jks
+local.sh
+# pictures of a book that is not published
+pictures/
+*.pdf

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Denis Miroshnikov, MIT License -->
+<resources>
+    <string name="app">Sfogliapagine</string>
+    <string name="open">Apri un file…</string><string name="again">Cerca di nuovo</string><string name="shelf">Scaffale</string>
+    <string name="none">Nessun libro PDF.\nCopia un PDF nella memoria o collega una chiavetta USB e premi «Cerca di nuovo».</string>
+    <string name="looking">Cerco i libri…</string><string name="bad">Il file non si apre. Forse è danneggiato o protetto da password.</string><string name="nowin">Questo dispositivo non ha una finestra dei file. Copia il PDF nella memoria o su una chiavetta USB.</string>
+    <string name="view">Vista</string><string name="v0">auto</string><string name="v1">una pagina</string><string name="v2">libro con la piega</string><string name="v3">una pagina su tutto il libro</string>
+    <string name="cover">Copertina da sola</string><string name="paper">Carta</string><string name="p0">bianca</string><string name="p1">crema</string><string name="p2">antica</string><string name="p3">serale</string>
+    <string name="sound">Fruscio</string><string name="yes">sì</string><string name="no">no</string><string name="zoom">Grandezza</string>
+    <string name="settings">Impostazioni</string><string name="close">Chiudi</string><string name="page">Pagina</string><string name="v4">due pagine affiancate</string>
+    <string name="hint">Impostazioni: la rotella o il tasto OK</string>
+    <string name="by">Sviluppatore: Denis Miroshnikov\n© 2026 Denis Miroshnikov · licenza MIT\ngithub.com/den812/PageTurner</string>
+</resources>
